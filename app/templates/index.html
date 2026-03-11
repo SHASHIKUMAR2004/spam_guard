@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} - Enterprise Spam Detection Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                🛡️ SpamGuard
+            </div>
+            <div class="navbar-menu">
+                <a href="/">Detection</a>
+                <a href="/admin/dashboard">Dashboard</a>
+                <a href="/docs">API</a>
+                {% if username %}
+                <div class="user-info">
+                    <span>Welcome, <strong>{{ username }}</strong></span>
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+                {% else %}
+                <a href="/login">Login</a>
+                <a href="/signup">Sign Up</a>
+                {% endif %}
+                <button class="theme-toggle" onclick="toggleDarkMode()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <!-- Header Section -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1>Advanced Spam Detection Engine</h1>
+                <p style="font-size: 16px; color: var(--text-secondary);">Real-time multilingual message analysis powered by hybrid deep learning</p>
+            </div>
+
+            <!-- Main Prediction Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📨 Analyze Message</div>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/">
+                        <div class="form-group">
+                            <label for="message">Enter Message to Analyze</label>
+                            <textarea
+                                id="message"
+                                name="text"
+                                placeholder="Paste your message here... Supports English, Hindi, and Telugu"
+                                required
+                            >{{ input_text }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            🔍 Analyze Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            {% if result %}
+            <div class="card result-card">
+                <div class="card-header">
+                    <div class="card-title">✅ Analysis Complete</div>
+                </div>
+                <div class="card-body">
+                    <div class="prediction-result">
+                        <div class="result-item">
+                            <div class="result-label">Classification</div>
+                            <div class="result-value">
+                                {% if result.predicted_label == 'spam' %}
+                                    🚨 SPAM
+                                {% else %}
+                                    ✅ LEGITIMATE
+                                {% endif %}
+                            </div>
+                            <div class="result-status {% if result.predicted_label == 'spam' %}status-spam{% else %}status-ham{% endif %}">
+                                {{ result.predicted_label.upper() }}
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-label">Confidence Level</div>
+                            <div class="result-value">{{ result.confidence_band }}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+                                Spam: {{ "%.2f"|format(result.spam_probability * 100) }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; padding: 20px; background-color: var(--light-bg); border-radius: 8px;">
+                        <h3 style="margin-top: 0; margin-bottom: 15px;">📊 Detailed Metrics</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <p style="margin-bottom: 5px; font-weight: 600; color: var(--text-secondary);">Spam Probability</p>
+                                <p style="font-size: 18px; font-weight: 700; margin: 0;">{{ "%.4f"|format(result.spam_probability) }}</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: 5px; font-weight: 600; color: var(--text-secondary);">Legitimate Probability</p>
+                                <p style="font-size: 18px; font-weight: 700; margin: 0;">{{ "%.4f"|format(result.ham_probability) }}</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: 5px; font-weight: 600; color: var(--text-secondary);">Language Detected</p>
+                                <p style="font-size: 16px; font-weight: 700; margin: 0; color: var(--primary-color);">{{ result.language_hint }}</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: 5px; font-weight: 600; color: var(--text-secondary);">Processing Status</p>
+                                <p style="font-size: 16px; font-weight: 700; margin: 0; color: var(--success-color);">✓ Processed</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 15px; background-color: rgba(102, 126, 234, 0.05); border-radius: 8px; border-left: 4px solid var(--primary-color);">
+                        <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">
+                            <strong>📝 Preprocessed Text:</strong><br>{{ result.cleaned_text }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Info Cards Grid -->
+            <div class="row" style="margin-top: 40px;">
+                <div class="col">
+                    <div class="card" style="text-align: center;">
+                        <h3>🎯 Detection Model</h3>
+                        <p>Hybrid CNN + LSTM architecture combined with TF-IDF features for superior spam detection accuracy</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card" style="text-align: center;">
+                        <h3>🌍 Multilingual</h3>
+                        <p>Supports English, Hindi (Devanagari), and Telugu (Telugu script) with automatic language detection</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card" style="text-align: center;">
+                        <h3>⚡ Real-time</h3>
+                        <p>Get instant predictions with confidence bands and detailed linguistic analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Processing Section -->
+            <div class="card" style="margin-top: 40px;">
+                <div class="card-header">
+                    <div class="card-title">📁 Batch Processing</div>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: 20px;">Upload CSV files for batch spam detection and export results.</p>
+                    <div class="row">
+                        <div class="col">
+                            <h4 style="margin-bottom: 10px;">📤 Upload CSV</h4>
+                            <p style="font-size: 12px; color: var(--text-secondary);">
+                                POST to <code>/files/predict-csv</code> with a CSV file containing a <code>text</code> column
+                            </p>
+                        </div>
+                        <div class="col">
+                            <h4 style="margin-bottom: 10px;">📥 Download Results</h4>
+                            <p style="font-size: 12px; color: var(--text-secondary);">
+                                GET <code>/files/export-predictions</code> to download all analysis logs as CSV
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div style="text-align: center; margin-top: 60px; padding: 30px; border-top: 2px solid var(--border-color);">
+                <p style="color: var(--text-secondary); font-size: 14px;">
+                    🛡️ SpamGuard Enterprise Edition | Enterprise Spam Detection Platform<br>
+                    <span style="font-size: 12px;">Powered by Advanced Deep Learning • Multilingual Support • Real-time Analysis</span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode toggle
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Auto-focus on message input if on page without result
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('message');
+            if (textarea && !textarea.value.trim()) {
+                textarea.focus();
+            }
+        });
+    </script>
+</body>
+</html>

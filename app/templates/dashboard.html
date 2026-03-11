@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Spam Guard V2</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>Analytics Dashboard</h1>
+            <div class="navlinks">
+                <a href="/">Home</a>
+                <a href="/docs">API Docs</a>
+                <a href="/files/export-predictions">Export CSV</a>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Predictions</h3>
+                <p>{{ total if total else 0 }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Spam Count</h3>
+                <p>{{ spam_count if spam_count else 0 }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Ham Count</h3>
+                <p>{{ ham_count if ham_count else 0 }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Spam Probability</h3>
+                <p>{{ "%.4f" | format(avg_spam_probability if avg_spam_probability else 0) }}</p>
+            </div>
+        </div>
+
+        {% if latest_logs %}
+        <div class="card">
+            <h2>Latest Predictions</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Label</th>
+                            <th>Spam Prob</th>
+                            <th>Created At</th>
+                            <th>Input</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in latest_logs %}
+                        <tr>
+                            <td>{{ row.id }}</td>
+                            <td>{{ row.predicted_label }}</td>
+                            <td>{{ "%.4f" | format(row.spam_probability) }}</td>
+                            <td>{{ row.created_at }}</td>
+                            <td>{{ row.input_text[:120] if row.input_text else "N/A" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <h2>Latest Predictions</h2>
+            <p style="color: #666; text-align: center; padding: 30px;">No predictions yet. Start by analyzing a message!</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

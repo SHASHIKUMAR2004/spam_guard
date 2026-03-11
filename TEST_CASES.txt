@@ -1,0 +1,166 @@
+================================================================================
+SPAM GUARD V2 - TEST CASES
+================================================================================
+
+ENDPOINT: http://127.0.0.1:8000/docs (Swagger UI)
+Or direct API: POST http://127.0.0.1:8000/api/v1/predict
+
+================================================================================
+TEST CASE 1: ENGLISH SPAM (Expected: SPAM)
+================================================================================
+Text: "Congratulations! You won a free iPhone. Click here now to claim your prize!"
+Expected Output: Spam Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 2: ENGLISH HAM (Expected: HAM)
+================================================================================
+Text: "Hi, the meeting is scheduled for tomorrow at 3 PM. Please confirm your attendance."
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 3: HINDI SPAM (Expected: SPAM)
+================================================================================
+Text: "आप भाग्यशाली विजेता हैं! अभी क्लिक करें और 1 लाख रुपये जीतें!"
+Expected Output: Spam Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 4: HINDI HAM (Expected: HAM)
+================================================================================
+Text: "नमस्ते, कल की मीटिंग 2 बजे है। कृपया पुष्टि करें।"
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 5: TELUGU SPAM (Expected: SPAM)
+================================================================================
+Text: "అభినందనలు! మీరు విజేతలు! ఇప్పుడే క్లిక్ చేసి ₹50,000 గెలుचుకోండి!"
+Expected Output: Spam Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 6: TELUGU HAM (Expected: HAM)
+================================================================================
+Text: "హలో, నాలుగంటకి కార్యాలయానికి రండి. ముఖ్యమైన సందర్శన ఉంది."
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 7: MIXED LANGUAGE - HINDI + ENGLISH SPAM (Expected: SPAM)
+================================================================================
+Text: "FREE MONEY! आपको 10,000 रुपये मिलेंगे! Click now का मतलब फ्री पैसा!"
+Expected Output: Spam Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 8: MIXED LANGUAGE - TELUGU + ENGLISH HAM (Expected: HAM)
+================================================================================
+Text: "Hey Raj, నేను internally shift అయ్యాను. Naku నీ email address కావాలి."
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: Medium
+
+================================================================================
+TEST CASE 9: SHORT MESSAGE HAM (Expected: HAM)
+================================================================================
+Text: "Hello, how are you?"
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 10: PROMOTIONAL SPAM (Expected: SPAM)
+================================================================================
+Text: "LIMITED TIME OFFER! Get 50% off on all products. Use code LUCKY50. Buy now!"
+Expected Output: Spam Message
+Expected Confidence: High
+
+================================================================================
+TEST CASE 11: LOTTERY SPAM (Expected: SPAM)
+================================================================================
+Text: "You have been selected as a winner of Rs 100000 in our monthly draw. Claim your prize."
+Expected Output: Spam Message
+Expected Confidence: Very High
+
+================================================================================
+TEST CASE 12: WORK MESSAGE HAM (Expected: HAM)
+================================================================================
+Text: "The project status report was updated. Please review the changes and provide feedback."
+Expected Output: Ham (Non-Spam) Message
+Expected Confidence: High
+
+================================================================================
+TESTING INSTRUCTIONS:
+================================================================================
+
+1. Open browser: http://127.0.0.1:8000/
+   - Enter test text in textarea
+   - Click "Analyze Message"
+   - Check result
+
+OR
+
+2. Use Swagger UI: http://127.0.0.1:8000/docs
+   - Find "POST /api/v1/predict"
+   - Click "Try it out"
+   - Enter JSON: {"text": "YOUR_TEST_MESSAGE"}
+   - Click "Execute"
+   - Check response
+
+OR
+
+3. Use cURL (PowerShell):
+   $body = @{text="test message"} | ConvertTo-Json
+   Invoke-WebRequest -Uri http://127.0.0.1:8000/api/v1/predict `
+     -Method POST -Body $body -ContentType "application/json"
+
+================================================================================
+EXPECTED FIELDS IN RESPONSE:
+================================================================================
+- input_text: Original message
+- cleaned_text: Processed message
+- predicted_label: "Spam Message" or "Ham (Non-Spam) Message"
+- spam_probability: 0.0 to 1.0 (closer to 1 = more spam)
+- ham_probability: 0.0 to 1.0 (closer to 1 = more ham)
+- confidence_band: "low", "medium", "high", "very high"
+- language_hint: "english", "hindi", "telugu", "mixed", "unknown"
+- threshold: 0.5 (decision boundary)
+
+================================================================================
+OTHER ENDPOINTS TO TEST:
+================================================================================
+
+1. Health Check:
+   GET http://127.0.0.1:8000/health
+   Expected: {"status":"ok", "model_loaded":true, "app_name":"Spam Guard V2"}
+
+2. Batch Prediction:
+   POST http://127.0.0.1:8000/api/v1/predict/batch
+   Body: {"texts": ["message1", "message2", "message3"]}
+
+3. Admin Dashboard:
+   GET http://127.0.0.1:8000/admin/dashboard
+
+4. Analytics Summary:
+   GET http://127.0.0.1:8000/admin/summary
+
+5. CSV Upload:
+   POST http://127.0.0.1:8000/files/predict-csv
+   (Upload CSV with 'text' column)
+
+6. Export Predictions:
+   GET http://127.0.0.1:8000/files/export-predictions
+   (Downloads CSV of all predictions)
+
+================================================================================
+SUCCESS CRITERIA:
+================================================================================
+✓ All test cases produce predictions
+✓ Spam messages detected with high confidence
+✓ Ham messages marked as non-spam
+✓ Language detection works for multilingual texts
+✓ Confidence bands are reasonable (distance from 0.5 threshold)
+✓ Database stores predictions (check admin/dashboard)
+✓ CSV export contains all predictions
+
+================================================================================

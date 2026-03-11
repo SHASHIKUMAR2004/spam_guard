@@ -1,0 +1,1 @@
+"""Spam Guard V2 Application"""

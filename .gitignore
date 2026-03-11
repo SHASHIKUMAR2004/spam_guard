@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+spam_guard.db
+.env
+*.log
+.ipynb_checkpoints/
